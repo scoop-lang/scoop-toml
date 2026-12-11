@@ -6,14 +6,13 @@ internal enum TomlEncodingContainer {
 
 internal class TomlEncoder(
     public override val path: String
-): Encoder, SingleValueEncodingContainer {
+) : Encoder, SingleValueEncodingContainer {
     private var container: TomlEncodingContainer = TomlEncodingContainer.Unselected
     private var output: TomlValue? = None
     private var committed: Boolean = false
 
     internal fun checkWritable() {
-        if (committed)
-            throw EncodingException(path, "a value is already committed")
+        if (committed) throw EncodingException(path, "a value is already committed")
     }
 
     internal fun begin() {
@@ -35,49 +34,54 @@ internal class TomlEncoder(
     internal fun decorate(source: TomlValue) {
         checkWritable()
         val value = output ?: throw EncodingException(path, "a value is incomplete")
-        val node =
-            when (value.node) {
-                case TomlNode.Table(val members, _) -> TomlNode.Table(members, source.isInlineTable)
-                case TomlNode.Sequence(val elements, _) -> TomlNode.Sequence(
-                    elements,
-                    source.isArrayOfTables
-                )
-                else -> value.node
-            }
+        val node = when (value.node) {
+            case TomlNode.Table(val members, _) -> TomlNode.Table(members, source.isInlineTable)
+            case TomlNode.Sequence(val elements, _) ->
+                TomlNode
+                    .Sequence(
+                        elements,
+                        source.isArrayOfTables
+                    )
+            else -> value.node
+        }
         output = Some(TomlValue(node, source.comments))
     }
 
-    public override fun keyed(): KeyedEncodingContainer =
-        when (container) {
-            case TomlEncodingContainer.Table(val view) -> view
-            case TomlEncodingContainer.Unselected -> {
-                checkWritable()
-                val view = TomlKeyedEncoder(this)
-                container = TomlEncodingContainer.Table(view)
-                view
-            }
-            else -> throw EncodingException(path, "a different container is already selected")
+    public override fun keyed(): KeyedEncodingContainer = when (container) {
+        case TomlEncodingContainer.Table(val view) -> view
+
+        case TomlEncodingContainer.Unselected -> {
+            checkWritable()
+            val view = TomlKeyedEncoder(this)
+            container = TomlEncodingContainer.Table(view)
+            view
         }
 
-    public override fun unkeyed(): UnkeyedEncodingContainer =
-        when (container) {
-            case TomlEncodingContainer.Array(val view) -> view
-            case TomlEncodingContainer.Unselected -> {
-                checkWritable()
-                val view = TomlUnkeyedEncoder(this)
-                container = TomlEncodingContainer.Array(view)
-                view
-            }
-            else -> throw EncodingException(path, "a different container is already selected")
+        else -> throw EncodingException(path, "a different container is already selected")
+    }
+
+    public override fun unkeyed(): UnkeyedEncodingContainer = when (container) {
+        case TomlEncodingContainer.Array(val view) -> view
+
+        case TomlEncodingContainer.Unselected -> {
+            checkWritable()
+            val view = TomlUnkeyedEncoder(this)
+            container = TomlEncodingContainer.Array(view)
+            view
         }
+
+        else -> throw EncodingException(path, "a different container is already selected")
+    }
 
     public override fun singleValue(): SingleValueEncodingContainer {
         when (container) {
             case TomlEncodingContainer.Single -> Unit
+
             case TomlEncodingContainer.Unselected -> {
                 checkWritable()
                 container = TomlEncodingContainer.Single
             }
+
             else -> throw EncodingException(path, "a different container is already selected")
         }
         return this

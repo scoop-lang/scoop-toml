@@ -11,15 +11,10 @@ internal class TomlDateTimeToken(
     private val characters: Array<Char> = text.toCharArray()
     private var position: Long = 0L
 
-    private fun peek(): Char? =
-        if (position < characters.size)
-            Some(characters[position])
-        else
-            None
+    private fun peek(): Char? = if (position < characters.size) Some(characters[position]) else None
 
     private fun expect(character: Char) {
-        if (peek() != Some(character))
-            throw reader.error(path, "invalid date or time separator")
+        if (peek() != Some(character)) throw reader.error(path, "invalid date or time separator")
         position += 1L
     }
 
@@ -28,8 +23,7 @@ internal class TomlDateTimeToken(
         var consumed = 0
         while (consumed < count) {
             val character = peek() ?: throw reader.error(path, "incomplete date or time")
-            if (!decimalDigit(character))
-                throw reader.error(path, "expected a date or time digit")
+            if (!decimalDigit(character)) throw reader.error(path, "expected a date or time digit")
             result = result * 10 + character.code - 48
             position += 1L
             consumed += 1
@@ -45,8 +39,7 @@ internal class TomlDateTimeToken(
         val day = digits(2)
         return try {
             LocalDate(year, month, day)
-        }
-        catch (error: IllegalArgumentException) {
+        } catch (error: IllegalArgumentException) {
             throw reader.error(path, "invalid calendar date")
         }
     }
@@ -63,61 +56,50 @@ internal class TomlDateTimeToken(
             if (peek() == Some('.')) {
                 position += 1L
                 val first = peek() ?: throw reader.error(path, "expected fractional seconds")
-                if (!decimalDigit(first))
-                    throw reader.error(path, "expected fractional seconds")
+                if (!decimalDigit(first)) throw reader.error(path, "expected fractional seconds")
                 while (peek() != None && decimalDigit(peek()!!)) {
                     fraction.append(characters[position])
                     position += 1L
                 }
             }
         }
-        if (hour > 23 || minute > 59 || second > 60)
-            throw reader.error(path, "invalid local time")
+        if (hour > 23 || minute > 59 || second > 60) throw reader.error(path, "invalid local time")
         return TomlTime(hour, minute, second, fraction.toString())
     }
 
     internal fun parse(): TomlValue {
         if (characters.size > 2L && characters[2L] == ':') {
             val result = time()
-            if (peek() != None)
-                throw reader.error(path, "unexpected input after local time")
+            if (peek() != None) throw reader.error(path, "unexpected input after local time")
             return TomlValue.fromLocalTime(result)
         }
         val day = date()
-        if (peek() == None)
-            return TomlValue.fromLocalDate(day)
+        if (peek() == None) return TomlValue.fromLocalDate(day)
         if (peek() != Some('T') && peek() != Some('t') && peek() != Some(' ')) {
             throw reader.error(path, "expected T or a space between date and time")
         }
         position += 1L
         val local = TomlLocalDateTime(day, time())
-        if (peek() == None)
-            return TomlValue.fromLocalDateTime(local)
-        val offset =
-            if (peek() == Some('Z') || peek() == Some('z')) {
-                position += 1L
-                TomlOffset(0)
-            } else {
-                val negative = peek() == Some('-')
-                if (!negative && peek() != Some('+'))
-                    throw reader.error(path, "invalid date-time offset")
-                position += 1L
-                val hours = digits(2)
-                expect(':')
-                val minutes = digits(2)
-                if (hours > 23 || minutes > 59)
-                    throw reader.error(path, "invalid date-time offset")
-                val magnitude = hours * 60 + minutes
-                TomlOffset(
-                    if (negative)
-                        -magnitude
-                    else
-                        magnitude,
-                    negative && magnitude == 0
-                )
-            }
-        if (peek() != None)
-            throw reader.error(path, "unexpected input after date-time")
+        if (peek() == None) return TomlValue.fromLocalDateTime(local)
+        val offset = if (peek() == Some('Z') || peek() == Some('z')) {
+            position += 1L
+            TomlOffset(0)
+        } else {
+            val negative = peek() == Some('-')
+            if (!negative && peek() != Some('+'))
+                throw reader.error(path, "invalid date-time offset")
+            position += 1L
+            val hours = digits(2)
+            expect(':')
+            val minutes = digits(2)
+            if (hours > 23 || minutes > 59) throw reader.error(path, "invalid date-time offset")
+            val magnitude = hours * 60 + minutes
+            TomlOffset(
+                if (negative) -magnitude else magnitude,
+                negative && magnitude == 0
+            )
+        }
+        if (peek() != None) throw reader.error(path, "unexpected input after date-time")
         return TomlValue.fromOffsetDateTime(TomlOffsetDateTime(local, offset))
     }
 }

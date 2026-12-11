@@ -67,18 +67,17 @@ private class NumberTests {
 
     @Test
     fun `binary64 and binary32 boundaries roundtrip bit for bit`() {
-        val doubles =
-            [
-                0.0,
-                -0.0,
-                0.1,
-                -12.5,
-                Double.MIN_VALUE,
-                -Double.MIN_VALUE,
-                Double.MIN_NORMAL,
-                Double.MAX_VALUE,
-                -Double.MAX_VALUE
-            ]
+        val doubles = [
+            0.0,
+            -0.0,
+            0.1,
+            -12.5,
+            Double.MIN_VALUE,
+            -Double.MIN_VALUE,
+            Double.MIN_NORMAL,
+            Double.MAX_VALUE,
+            -Double.MAX_VALUE
+        ]
         for (number in doubles) {
             val text = Toml.stringifyValue(Toml.encodeToValue(number))
             assertEquals(
@@ -86,18 +85,17 @@ private class NumberTests {
                 Toml.decodeFromValue<Double>(Toml.parseValue(text)).toBits()
             )
         }
-        val floats =
-            [
-                0f,
-                -0f,
-                0.1f,
-                -12.5f,
-                Float.MIN_VALUE,
-                -Float.MIN_VALUE,
-                Float.MIN_NORMAL,
-                Float.MAX_VALUE,
-                -Float.MAX_VALUE
-            ]
+        val floats = [
+            0f,
+            -0f,
+            0.1f,
+            -12.5f,
+            Float.MIN_VALUE,
+            -Float.MIN_VALUE,
+            Float.MIN_NORMAL,
+            Float.MAX_VALUE,
+            -Float.MAX_VALUE
+        ]
         for (number in floats) {
             val text = Toml.stringifyValue(Toml.encodeToValue(number))
             assertEquals(
@@ -274,10 +272,11 @@ private class DateTimeTests {
         val offset = TomlOffsetDateTime(local, TomlOffset(-420))
         assertEquals(
             date,
-            Toml.decodeFromValue(
-                Toml.encodeToValue(date, TomlCodecs.localDate),
-                TomlCodecs.localDate
-            )
+            Toml
+                .decodeFromValue(
+                    Toml.encodeToValue(date, TomlCodecs.localDate),
+                    TomlCodecs.localDate
+                )
         )
         assertEquals(time, Toml.decodeFromValue<TomlTime>(Toml.encodeToValue(time)))
         assertEquals(local, Toml.decodeFromValue<TomlLocalDateTime>(Toml.encodeToValue(local)))

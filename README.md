@@ -147,6 +147,8 @@ Decoder 可以复读，每次数组容器请求有独立游标。Encoder 遵守 
 
 ## 本地验证
 
+库的 groupId 为 `scoop`，示例为 `scoop.examples`，一致性测试适配器为 `scoop.tests`；示例已登记在根 `Cone.toml`。
+
 使用已经安装并带预编译系统库的 Scoop：
 
 ```sh
@@ -154,7 +156,8 @@ scoop fmt .
 scoop check . --tests --release
 scoop test . --release
 scoop build . --release
-scoop run examples/configuration --release
+scoop build --examples --release
+scoop run --example configuration --release
 python3 scripts/conformance.py
 ```
 

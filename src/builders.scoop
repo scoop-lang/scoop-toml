@@ -8,13 +8,13 @@ public class TomlTableBuilder public constructor() {
     private val names: HashSet<String> = HashSet<String>()
 
     public fun add(name: String, value: TomlValue) {
-        if (!names.add(name))
-            throw EncodingException(childPath("", name), "duplicate table key")
+        if (!names.add(name)) throw EncodingException(childPath("", name), "duplicate table key")
         values.add((name, value))
     }
 
-    public fun build(inlineTable: Boolean = false): TomlValue =
-        TomlValue(TomlNode.Table(values.toArray(), inlineTable))
+    public fun build(inlineTable: Boolean = false): TomlValue = TomlValue(
+        TomlNode.Table(values.toArray(), inlineTable)
+    )
 }
 
 /** Collects elements and publishes independent immutable array snapshots. */

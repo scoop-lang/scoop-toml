@@ -8,7 +8,7 @@ internal struct CodecConfig(
     @Serialize(ignore = true) val cached: Long = 17L
 ) {
     @GenerateWith("scoop.codec", ["ValueEncoder<CodecConfig>", "ValueDecoder<CodecConfig>"])
-    public companion object: ValueEncoder<CodecConfig>, ValueDecoder<CodecConfig>
+    public companion object : ValueEncoder<CodecConfig>, ValueDecoder<CodecConfig>
 }
 
 internal enum CodecChoice {
@@ -17,40 +17,40 @@ internal enum CodecChoice {
     Named(val name: String, val enabled: Boolean)
 
     @GenerateWith("scoop.codec", ["ValueEncoder<CodecChoice>", "ValueDecoder<CodecChoice>"])
-    public companion object: ValueEncoder<CodecChoice>, ValueDecoder<CodecChoice>
+    public companion object : ValueEncoder<CodecChoice>, ValueDecoder<CodecChoice>
 }
 
 internal struct CodecTree(val name: String, val children: Array<CodecTree>) {
     @GenerateWith("scoop.codec", ["ValueEncoder<CodecTree>", "ValueDecoder<CodecTree>"])
-    public companion object: ValueEncoder<CodecTree>, ValueDecoder<CodecTree>
+    public companion object : ValueEncoder<CodecTree>, ValueDecoder<CodecTree>
 }
 
 internal struct CodecBox<T>(val item: T, val extras: Array<T>)
 
 @GenerateWith("scoop.codec", ["ValueEncoder<CodecBox<T>>"])
-internal class CodecBoxEncoder<T>(private val element: ValueEncoder<T>): ValueEncoder<CodecBox<T>>
+internal class CodecBoxEncoder<T>(private val element: ValueEncoder<T>) : ValueEncoder<CodecBox<T>>
 
 @GenerateWith("scoop.codec", ["ValueDecoder<CodecBox<T>>"])
-internal class CodecBoxDecoder<T>(private val element: ValueDecoder<T>): ValueDecoder<CodecBox<T>>
+internal class CodecBoxDecoder<T>(private val element: ValueDecoder<T>) : ValueDecoder<CodecBox<T>>
 
 internal struct CodecDynamic(val title: String, val data: TomlValue) {
     @GenerateWith("scoop.codec", ["ValueEncoder<CodecDynamic>", "ValueDecoder<CodecDynamic>"])
-    public companion object: ValueEncoder<CodecDynamic>, ValueDecoder<CodecDynamic>
+    public companion object : ValueEncoder<CodecDynamic>, ValueDecoder<CodecDynamic>
 }
 
 internal struct CodecNativeTime(val time: TomlTime, val changed: TomlOffsetDateTime) {
     @GenerateWith("scoop.codec", ["ValueEncoder<CodecNativeTime>", "ValueDecoder<CodecNativeTime>"])
-    public companion object: ValueEncoder<CodecNativeTime>, ValueDecoder<CodecNativeTime>
+    public companion object : ValueEncoder<CodecNativeTime>, ValueDecoder<CodecNativeTime>
 }
 
 internal struct CodecRequired(@Serialize(required = true) val value: Long? = None) {
     @GenerateWith("scoop.codec", ["ValueEncoder<CodecRequired>", "ValueDecoder<CodecRequired>"])
-    public companion object: ValueEncoder<CodecRequired>, ValueDecoder<CodecRequired>
+    public companion object : ValueEncoder<CodecRequired>, ValueDecoder<CodecRequired>
 }
 
 internal struct CodecNull(@Serialize(emitNull = true) val value: Long? = None) {
     @GenerateWith("scoop.codec", ["ValueEncoder<CodecNull>"])
-    public companion object: ValueEncoder<CodecNull>
+    public companion object : ValueEncoder<CodecNull>
 }
 
 internal struct CodecDefaultOption(val value: Long? = Some(4L)) {
@@ -58,17 +58,16 @@ internal struct CodecDefaultOption(val value: Long? = Some(4L)) {
         "scoop.codec",
         ["ValueEncoder<CodecDefaultOption>", "ValueDecoder<CodecDefaultOption>"]
     )
-    public companion object: ValueEncoder<CodecDefaultOption>, ValueDecoder<CodecDefaultOption>
+    public companion object : ValueEncoder<CodecDefaultOption>, ValueDecoder<CodecDefaultOption>
 }
 
-internal class CodecConstructorException: Exception(Some("constructor rejected the value"))
+internal class CodecConstructorException : Exception(Some("constructor rejected the value"))
 
 internal class CodecGuarded(val number: Long) {
     init {
-        if (number < 0L)
-            throw CodecConstructorException()
+        if (number < 0L) throw CodecConstructorException()
     }
 
     @GenerateWith("scoop.codec", ["ValueDecoder<CodecGuarded>"])
-    public companion object: ValueDecoder<CodecGuarded>
+    public companion object : ValueDecoder<CodecGuarded>
 }

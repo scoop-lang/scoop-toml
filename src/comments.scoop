@@ -1,7 +1,7 @@
 package scoop.toml
 
 /** A comment's text after the hash, including its original spacing but excluding the newline. */
-public class TomlComment public constructor(public val text: String): Equals<TomlComment> {
+public class TomlComment public constructor(public val text: String) : Equals<TomlComment> {
     init {
         for (character in text) {
             if ((character.code < 32 && character != '\t') || character.code == 127) {
@@ -33,8 +33,11 @@ public class TomlDocument public constructor(
     }
 
     /** Replaces the root while retaining both document comment lists. */
-    public fun withRoot(value: TomlValue): TomlDocument =
-        TomlDocument(value, leadingComments, trailingComments)
+    public fun withRoot(value: TomlValue): TomlDocument = TomlDocument(
+        value,
+        leadingComments,
+        trailingComments
+    )
 
     /** Replaces the document comments while sharing the immutable root. */
     public fun withComments(
@@ -50,4 +53,4 @@ public class TomlParseException public constructor(
     public val column: Long,
     public val offset: Long,
     message: String
-): Exception(Some(message + " at line " + line.toString() + ", column " + column.toString()))
+) : Exception(Some(message + " at line " + line.toString() + ", column " + column.toString()))

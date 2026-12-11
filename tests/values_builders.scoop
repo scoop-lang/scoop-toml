@@ -49,13 +49,14 @@ private class ValueAndBuilderTests {
 
     @Test
     fun `field updates retain order and leave the old tree unchanged`() {
-        val original =
-            tomlTable {
-                add("a", TomlValue.fromLong(1L))
-                add("b", TomlValue.fromLong(2L))
-            }.withComments(TomlComments(inlineComment = Some(TomlComment(" table"))))
-        val changed =
-            original.withField("a", TomlValue.fromLong(9L)).withField("c", TomlValue.fromLong(3L))
+        val original = tomlTable {
+            add("a", TomlValue.fromLong(1L))
+            add("b", TomlValue.fromLong(2L))
+        }
+            .withComments(TomlComments(inlineComment = Some(TomlComment(" table"))))
+        val changed = original
+            .withField("a", TomlValue.fromLong(9L))
+            .withField("c", TomlValue.fromLong(3L))
         assertEquals("a", changed.keys()[0L])
         assertEquals("b", changed.keys()[1L])
         assertEquals("c", changed.keys()[2L])
@@ -101,11 +102,10 @@ private class ValueAndBuilderTests {
 
     @Test
     fun `array of tables can be constructed and embedded as an inline value`() {
-        val tables =
-            tomlArray(true) {
-                add(tomlTable { add("id", TomlValue.fromLong(1L)) })
-                add(tomlTable())
-            }
+        val tables = tomlArray(true) {
+            add(tomlTable { add("id", TomlValue.fromLong(1L)) })
+            add(tomlTable())
+        }
         val root = tomlTable { add("items", tables) }
         val decoded = Toml.parse(Toml.stringify(root)).root["items"]!!
         assertTrue(decoded.isArrayOfTables)

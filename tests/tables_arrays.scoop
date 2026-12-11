@@ -16,11 +16,12 @@ private class TableAndArrayTests {
 
     @Test
     fun `dotted definitions can grow and gain explicit subtables`() {
-        val root =
-            Toml.parse(
+        val root = Toml
+            .parse(
                 "fruit.apple.color = 'red'\nfruit.orange = 2\n" +
                     "fruit.apple.taste.sweet = true\n[fruit.apple.texture]\nsmooth = true\n"
-            ).root
+            )
+            .root
         assertEquals("red", root["fruit"]!!["apple"]!!["color"]!!.asString())
         assertTrue(root["fruit"]!!["apple"]!!["taste"]!!["sweet"]!!.asBoolean())
         assertTrue(root["fruit"]!!["apple"]!!["texture"]!!["smooth"]!!.asBoolean())
@@ -28,12 +29,13 @@ private class TableAndArrayTests {
 
     @Test
     fun `nested arrays of tables always select the latest parent`() {
-        val root =
-            Toml.parse(
+        val root = Toml
+            .parse(
                 "[[fruit]]\nname = 'apple'\n[fruit.physical]\ncolor = 'red'\n" +
                     "[[fruit.variety]]\nname = 'red delicious'\n[[fruit.variety]]\nname = 'granny smith'\n" +
                     "[[fruit]]\nname = 'banana'\n[[fruit.variety]]\nname = 'plantain'\n"
-            ).root
+            )
+            .root
         val fruits = root["fruit"]!!
         assertTrue(fruits.isArrayOfTables)
         assertEquals(2L, fruits.size)
@@ -80,27 +82,26 @@ private class TableAndArrayTests {
 
     @Test
     fun `all illegal table redefinitions are rejected`() {
-        val inputs =
-            [
-                "[a]\n[a]",
-                "a.b = 1\n[a]",
-                "a.b.c = 1\n[a.b]",
-                "a = 1\n[a]",
-                "a = {}\n[a.b]",
-                "a = { b = 1 }\na.c = 2",
-                "a.b = 1\na = {}",
-                "a = []\n[[a]]",
-                "a = [{}]\n[[a]]",
-                "[a]\n[[a]]",
-                "[[a]]\n[a]",
-                "[a.b]\n[[a]]",
-                "[[a.b]]\n[[a]]",
-                "[a.b.c]\n[a]\nb.c.x = 1",
-                "[[a]]\n[[a.b]]\n[a.b]",
-                "[[a]]\n[a.b]\n[[a.b]]",
-                "a = { b = {}, b.c = 1 }",
-                "a = { b.c = 1, b = {} }"
-            ]
+        val inputs = [
+            "[a]\n[a]",
+            "a.b = 1\n[a]",
+            "a.b.c = 1\n[a.b]",
+            "a = 1\n[a]",
+            "a = {}\n[a.b]",
+            "a = { b = 1 }\na.c = 2",
+            "a.b = 1\na = {}",
+            "a = []\n[[a]]",
+            "a = [{}]\n[[a]]",
+            "[a]\n[[a]]",
+            "[[a]]\n[a]",
+            "[a.b]\n[[a]]",
+            "[[a.b]]\n[[a]]",
+            "[a.b.c]\n[a]\nb.c.x = 1",
+            "[[a]]\n[[a.b]]\n[a.b]",
+            "[[a]]\n[a.b]\n[[a.b]]",
+            "a = { b = {}, b.c = 1 }",
+            "a = { b.c = 1, b = {} }"
+        ]
         for (text in inputs)
             assertFailsWith<TomlParseException>(Some(text)) { Toml.parse(text) }
     }
@@ -132,12 +133,11 @@ private class TableAndArrayTests {
 
     @Test
     fun `root fields render before nested table headers`() {
-        val root =
-            tomlTable {
-                add("child", tomlTable { add("inside", TomlValue.fromLong(1L)) })
-                add("root", TomlValue.fromLong(2L))
-                add("empty", tomlTable())
-            }
+        val root = tomlTable {
+            add("child", tomlTable { add("inside", TomlValue.fromLong(1L)) })
+            add("root", TomlValue.fromLong(2L))
+            add("empty", tomlTable())
+        }
         val decoded = Toml.parse(Toml.stringify(root)).root
         assertEquals(2L, decoded["root"]!!.asLong())
         assertFalse(decoded["child"]!!.containsKey("root"))
@@ -146,14 +146,13 @@ private class TableAndArrayTests {
 
     @Test
     fun `quoted paths and nested inline tables render unambiguously`() {
-        val root =
-            tomlTable {
-                add("a.b", tomlTable { add("", TomlValue.fromString("# value")) })
-                add(
-                    "inline",
-                    tomlTable(true) { add("x.y", tomlTable { add("z", TomlValue.fromLong(4L)) }) }
-                )
-            }
+        val root = tomlTable {
+            add("a.b", tomlTable { add("", TomlValue.fromString("# value")) })
+            add(
+                "inline",
+                tomlTable(true) { add("x.y", tomlTable { add("z", TomlValue.fromLong(4L)) }) }
+            )
+        }
         val decoded = Toml.parse(Toml.stringify(root)).root
         assertEquals("# value", decoded["a.b"]!![""]!!.asString())
         assertEquals(4L, decoded["inline"]!!["x.y"]!!["z"]!!.asLong())

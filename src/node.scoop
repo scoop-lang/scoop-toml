@@ -21,19 +21,18 @@ internal enum TomlNode {
     Table(Array<(String, TomlValue)>, Boolean)
 }
 
-internal fun nodeKind(node: TomlNode): TomlKind =
-    when (node) {
-        case TomlNode.Text(_) -> TomlKind.String
-        case TomlNode.IntegerValue(_) -> TomlKind.Integer
-        case TomlNode.Floating(_) -> TomlKind.Float
-        case TomlNode.BooleanValue(_) -> TomlKind.Boolean
-        case TomlNode.OffsetDateTime(_) -> TomlKind.OffsetDateTime
-        case TomlNode.LocalDateTime(_) -> TomlKind.LocalDateTime
-        case TomlNode.LocalDate(_) -> TomlKind.LocalDate
-        case TomlNode.LocalTime(_) -> TomlKind.LocalTime
-        case TomlNode.Sequence(_, _) -> TomlKind.Array
-        case TomlNode.Table(_, _) -> TomlKind.Table
-    }
+internal fun nodeKind(node: TomlNode): TomlKind = when (node) {
+    case TomlNode.Text(_) -> TomlKind.String
+    case TomlNode.IntegerValue(_) -> TomlKind.Integer
+    case TomlNode.Floating(_) -> TomlKind.Float
+    case TomlNode.BooleanValue(_) -> TomlKind.Boolean
+    case TomlNode.OffsetDateTime(_) -> TomlKind.OffsetDateTime
+    case TomlNode.LocalDateTime(_) -> TomlKind.LocalDateTime
+    case TomlNode.LocalDate(_) -> TomlKind.LocalDate
+    case TomlNode.LocalTime(_) -> TomlKind.LocalTime
+    case TomlNode.Sequence(_, _) -> TomlKind.Array
+    case TomlNode.Table(_, _) -> TomlKind.Table
+}
 
 internal fun childPath(path: String, name: String): String {
     val result = StringBuilder().append(path).append('/')
@@ -47,32 +46,29 @@ internal fun childPath(path: String, name: String): String {
     return result.toString()
 }
 
-internal fun floatingDouble(text: String, path: String): Double =
-    when (text) {
-        case "inf" -> Double.POSITIVE_INFINITY
-        case "+inf" -> Double.POSITIVE_INFINITY
-        case "-inf" -> Double.NEGATIVE_INFINITY
-        case "nan" -> Double.NaN
-        case "+nan" -> Double.NaN
-        case "-nan" -> -Double.NaN
-        else -> text.toDoubleOrNone() ?: throw DecodingException(path, "Double is out of range")
-    }
+internal fun floatingDouble(text: String, path: String): Double = when (text) {
+    case "inf" -> Double.POSITIVE_INFINITY
+    case "+inf" -> Double.POSITIVE_INFINITY
+    case "-inf" -> Double.NEGATIVE_INFINITY
+    case "nan" -> Double.NaN
+    case "+nan" -> Double.NaN
+    case "-nan" -> -Double.NaN
+    else -> text.toDoubleOrNone() ?: throw DecodingException(path, "Double is out of range")
+}
 
-internal fun floatingFloat(text: String, path: String): Float =
-    when (text) {
-        case "inf" -> Float.POSITIVE_INFINITY
-        case "+inf" -> Float.POSITIVE_INFINITY
-        case "-inf" -> Float.NEGATIVE_INFINITY
-        case "nan" -> Float.NaN
-        case "+nan" -> Float.NaN
-        case "-nan" -> -Float.NaN
-        else -> text.toFloatOrNone() ?: throw DecodingException(path, "Float is out of range")
-    }
+internal fun floatingFloat(text: String, path: String): Float = when (text) {
+    case "inf" -> Float.POSITIVE_INFINITY
+    case "+inf" -> Float.POSITIVE_INFINITY
+    case "-inf" -> Float.NEGATIVE_INFINITY
+    case "nan" -> Float.NaN
+    case "+nan" -> Float.NaN
+    case "-nan" -> -Float.NaN
+    else -> text.toFloatOrNone() ?: throw DecodingException(path, "Float is out of range")
+}
 
 internal fun finiteFloatText(text: String): String {
     for (character in text) {
-        if (character == '.' || character == 'e' || character == 'E')
-            return text
+        if (character == '.' || character == 'e' || character == 'E') return text
     }
     return text + ".0"
 }

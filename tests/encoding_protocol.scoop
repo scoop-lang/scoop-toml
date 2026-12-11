@@ -4,8 +4,8 @@ import scoop.test.*
 
 private class SavedTomlEncoder(var value: Encoder? = None)
 
-private fun probeEncoding(body: (Encoder) -> Unit): TomlValue =
-    Toml.encodeToValue(Unit, ValueEncoderFunction<Unit> { _, encoder -> body(encoder) })
+private fun probeEncoding(body: (Encoder) -> Unit): TomlValue = Toml
+    .encodeToValue(Unit, ValueEncoderFunction<Unit> { _, encoder -> body(encoder) })
 
 @Test
 private class EncodingProtocolTests {
@@ -19,15 +19,13 @@ private class EncodingProtocolTests {
 
     @Test
     fun `pending children must finish before their parent can commit`() {
-        val error =
-            assertFailsWith<EncodingException> {
-                probeEncoding {
-                    encoder ->
-                    val fields = encoder.keyed()
-                    fields.field("a/b~").keyed()
-                    fields.end()
-                }
+        val error = assertFailsWith<EncodingException> {
+            probeEncoding { encoder ->
+                val fields = encoder.keyed()
+                fields.field("a/b~").keyed()
+                fields.end()
             }
+        }
         assertEquals("/a~1b~0", error.path)
         assertFailsWith<EncodingException> {
             probeEncoding { encoder -> encoder.unkeyed().element() }
@@ -36,16 +34,14 @@ private class EncodingProtocolTests {
 
     @Test
     fun `same kind views share pending fields and end state`() {
-        val value =
-            probeEncoding {
-                encoder ->
-                val first = encoder.keyed()
-                val second = encoder.keyed()
-                Long.encode(1L, first.field("a"))
-                Long.encode(2L, second.field("b"))
-                first.end()
-                second.end()
-            }
+        val value = probeEncoding { encoder ->
+            val first = encoder.keyed()
+            val second = encoder.keyed()
+            Long.encode(1L, first.field("a"))
+            Long.encode(2L, second.field("b"))
+            first.end()
+            second.end()
+        }
         assertEquals(2L, value.size)
         assertEquals(1L, value["a"]!!.asLong())
         assertEquals(2L, value["b"]!!.asLong())
@@ -53,18 +49,15 @@ private class EncodingProtocolTests {
 
     @Test
     fun `end permits additions before commit but requires another end`() {
-        val result =
-            probeEncoding {
-                encoder ->
-                val fields = encoder.keyed()
-                fields.end()
-                Long.encode(3L, fields.field("later"))
-                fields.end()
-            }
+        val result = probeEncoding { encoder ->
+            val fields = encoder.keyed()
+            fields.end()
+            Long.encode(3L, fields.field("later"))
+            fields.end()
+        }
         assertEquals(3L, result["later"]!!.asLong())
         assertFailsWith<EncodingException> {
-            probeEncoding {
-                encoder ->
+            probeEncoding { encoder ->
                 val fields = encoder.keyed()
                 fields.end()
                 Long.encode(3L, fields.field("later"))
@@ -74,34 +67,30 @@ private class EncodingProtocolTests {
 
     @Test
     fun `array views share append position and pending children`() {
-        val result =
-            probeEncoding {
-                encoder ->
-                val a = encoder.unkeyed()
-                val b = encoder.unkeyed()
-                Long.encode(1L, a.element())
-                Long.encode(2L, b.element())
-                b.end()
-                a.end()
-            }
+        val result = probeEncoding { encoder ->
+            val a = encoder.unkeyed()
+            val b = encoder.unkeyed()
+            Long.encode(1L, a.element())
+            Long.encode(2L, b.element())
+            b.end()
+            a.end()
+        }
         assertEquals(2L, result.size)
         assertEquals(2L, result[1L].asLong())
     }
 
     @Test
     fun `parent advancement commits the previous child`() {
-        val result =
-            probeEncoding {
-                encoder ->
-                val fields = encoder.keyed()
-                val child = fields.field("child")
-                child.keyed().end()
-                Long.encode(2L, fields.field("next"))
-                val error = assertFailsWith<EncodingException> { child.keyed().field("late") }
-                assertEquals("/child", error.path)
-                assertFailsWith<EncodingException> { child.keyed().end() }
-                fields.end()
-            }
+        val result = probeEncoding { encoder ->
+            val fields = encoder.keyed()
+            val child = fields.field("child")
+            child.keyed().end()
+            Long.encode(2L, fields.field("next"))
+            val error = assertFailsWith<EncodingException> { child.keyed().field("late") }
+            assertEquals("/child", error.path)
+            assertFailsWith<EncodingException> { child.keyed().end() }
+            fields.end()
+        }
         assertEquals(0L, result["child"]!!.size)
         assertEquals(2L, result["next"]!!.asLong())
     }
@@ -110,16 +99,14 @@ private class EncodingProtocolTests {
     fun `saved writers cannot mutate a committed root or its scalars`() {
         val saved = SavedTomlEncoder()
         val scalar = SavedTomlEncoder()
-        val result =
-            probeEncoding {
-                encoder ->
-                saved.value = Some(encoder)
-                val fields = encoder.keyed()
-                val child = fields.field("n")
-                scalar.value = Some(child)
-                Long.encode(7L, child)
-                fields.end()
-            }
+        val result = probeEncoding { encoder ->
+            saved.value = Some(encoder)
+            val fields = encoder.keyed()
+            val child = fields.field("n")
+            scalar.value = Some(child)
+            Long.encode(7L, child)
+            fields.end()
+        }
         assertFailsWith<EncodingException> { saved.value!!.keyed().field("late") }
         assertFailsWith<EncodingException> { saved.value!!.keyed().end() }
         assertFailsWith<EncodingException> { scalar.value!!.singleValue().writeLong(9L) }
@@ -129,48 +116,41 @@ private class EncodingProtocolTests {
     @Test
     fun `container switching duplicate fields and duplicate scalar writes fail`() {
         assertFailsWith<EncodingException> {
-            probeEncoding {
-                encoder ->
+            probeEncoding { encoder ->
                 encoder.keyed();
                 encoder.unkeyed()
             }
         }
         assertFailsWith<EncodingException> {
-            probeEncoding {
-                encoder ->
+            probeEncoding { encoder ->
                 encoder.singleValue();
                 encoder.keyed()
             }
         }
         assertFailsWith<EncodingException> {
-            probeEncoding {
-                encoder ->
+            probeEncoding { encoder ->
                 encoder.singleValue().writeLong(1L)
                 encoder.singleValue().writeLong(2L)
             }
         }
-        val duplicate =
-            assertFailsWith<EncodingException> {
-                probeEncoding {
-                    encoder ->
-                    Long.encode(1L, encoder.keyed().field("n"))
-                    encoder.keyed().field("n")
-                }
+        val duplicate = assertFailsWith<EncodingException> {
+            probeEncoding { encoder ->
+                Long.encode(1L, encoder.keyed().field("n"))
+                encoder.keyed().field("n")
             }
+        }
         assertEquals("/n", duplicate.path)
     }
 
     @Test
     fun `a failed parent end leaves the pending child available to complete`() {
-        val result =
-            probeEncoding {
-                encoder ->
-                val fields = encoder.keyed()
-                val child = fields.field("n")
-                assertFailsWith<EncodingException> { fields.end() }
-                child.singleValue().writeLong(7L)
-                fields.end()
-            }
+        val result = probeEncoding { encoder ->
+            val fields = encoder.keyed()
+            val child = fields.field("n")
+            assertFailsWith<EncodingException> { fields.end() }
+            child.singleValue().writeLong(7L)
+            fields.end()
+        }
         assertEquals(7L, result["n"]!!.asLong())
     }
 }
