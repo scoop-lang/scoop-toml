@@ -1,4 +1,4 @@
-package scoop.toml.examples
+package scoop.examples.toml
 
 import scoop.toml.*
 
@@ -9,12 +9,12 @@ private struct Config(
     val note: String? = None
 ) {
     @GenerateWith("scoop.codec", ["ValueEncoder<Config>", "ValueDecoder<Config>"])
-    public companion object: ValueEncoder<Config>, ValueDecoder<Config>
+    public companion object : ValueEncoder<Config>, ValueDecoder<Config>
 }
 
 fun main() {
-    val document =
-        Toml.parse(
+    val document = Toml
+        .parse(
             "# service configuration\n" +
                 "host = 'localhost'\n" +
                 "port = 80 # HTTP port\n" +
@@ -35,19 +35,18 @@ fun main() {
     println("Generated from the same codec:")
     print(encoded)
 
-    val values =
-        tomlTable {
-            add(
-                "inline",
-                tomlTable(inlineTable = true) { add("enabled", TomlValue.fromBoolean(true)) }
-            )
-            add(
-                "items",
-                tomlArray(tables = true) {
-                    add(tomlTable { add("name", TomlValue.fromString("first")) })
-                    add(tomlTable { add("name", TomlValue.fromString("second")) })
-                }
-            )
-        }
+    val values = tomlTable {
+        add(
+            "inline",
+            tomlTable(inlineTable = true) { add("enabled", TomlValue.fromBoolean(true)) }
+        )
+        add(
+            "items",
+            tomlArray(tables = true) {
+                add(tomlTable { add("name", TomlValue.fromString("first")) })
+                add(tomlTable { add("name", TomlValue.fromString("second")) })
+            }
+        )
+    }
     print(Toml.stringify(values))
 }

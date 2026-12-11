@@ -30,25 +30,28 @@ public object Toml {
     }
 
     public fun <T> encodeToValue(value: T): TomlValue
-    where T.Companion: ValueEncoder<T> = encodeToValue(value, T.Companion)
+        where T.Companion : ValueEncoder<T> = encodeToValue(value, T.Companion)
 
-    public fun <T> decodeFromValue(value: TomlValue, codec: ValueDecoder<T>): T =
-        codec.decode(TomlDecoder(value, ""))
+    public fun <T> decodeFromValue(value: TomlValue, codec: ValueDecoder<T>): T = codec
+        .decode(TomlDecoder(value, ""))
 
     public fun <T> decodeFromValue(value: TomlValue): T
-    where T.Companion: ValueDecoder<T> = decodeFromValue(value, T.Companion)
+        where T.Companion : ValueDecoder<T> = decodeFromValue(value, T.Companion)
 
-    public fun <T> encodeToString(value: T, codec: ValueEncoder<T>): String =
-        stringify(encodeToValue(value, codec))
+    public fun <T> encodeToString(value: T, codec: ValueEncoder<T>): String = stringify(
+        encodeToValue(value, codec)
+    )
 
     public fun <T> encodeToString(value: T): String
-    where T.Companion: ValueEncoder<T> = encodeToString(value, T.Companion)
+        where T.Companion : ValueEncoder<T> = encodeToString(value, T.Companion)
 
-    public fun <T> decodeFromString(text: String, codec: ValueDecoder<T>): T =
-        decodeFromValue(parse(text).root, codec)
+    public fun <T> decodeFromString(text: String, codec: ValueDecoder<T>): T = decodeFromValue(
+        parse(text).root,
+        codec
+    )
 
     public fun <T> decodeFromString(text: String): T
-    where T.Companion: ValueDecoder<T> = decodeFromString(text, T.Companion)
+        where T.Companion : ValueDecoder<T> = decodeFromString(text, T.Companion)
 
     public fun <T> encodeToDocument(value: T, codec: ValueEncoder<T>): TomlDocument {
         val root = encodeToValue(value, codec)
@@ -58,17 +61,16 @@ public object Toml {
     }
 
     public fun <T> encodeToDocument(value: T): TomlDocument
-    where T.Companion: ValueEncoder<T> = encodeToDocument(value, T.Companion)
+        where T.Companion : ValueEncoder<T> = encodeToDocument(value, T.Companion)
 
     public fun <T> decodeFromDocument(document: TomlDocument, codec: ValueDecoder<T>): T =
         decodeFromValue(document.root, codec)
 
     public fun <T> decodeFromDocument(document: TomlDocument): T
-    where T.Companion: ValueDecoder<T> = decodeFromDocument(document, T.Companion)
+        where T.Companion : ValueDecoder<T> = decodeFromDocument(document, T.Companion)
 
     public fun <V> tableEncoder(codec: ValueEncoder<V>): ValueEncoder<Map<String, V>> =
-        ValueEncoderFunction<Map<String, V>> {
-            values, encoder ->
+        ValueEncoderFunction<Map<String, V>> { values, encoder ->
             val fields = encoder.keyed()
             for (entry in values)
                 codec.encode(entry.value, fields.field(entry.key))
@@ -76,11 +78,10 @@ public object Toml {
         }
 
     public fun <V> tableEncoder(): ValueEncoder<Map<String, V>>
-    where V.Companion: ValueEncoder<V> = tableEncoder(V.Companion)
+        where V.Companion : ValueEncoder<V> = tableEncoder(V.Companion)
 
     public fun <V> tableDecoder(codec: ValueDecoder<V>): ValueDecoder<LinkedHashMap<String, V>> =
-        ValueDecoderFunction<LinkedHashMap<String, V>> {
-            decoder ->
+        ValueDecoderFunction<LinkedHashMap<String, V>> { decoder ->
             val fields = decoder.keyed()
             val result = LinkedHashMap<String, V>()
             for (name in fields.keys)
@@ -90,5 +91,5 @@ public object Toml {
         }
 
     public fun <V> tableDecoder(): ValueDecoder<LinkedHashMap<String, V>>
-    where V.Companion: ValueDecoder<V> = tableDecoder(V.Companion)
+        where V.Companion : ValueDecoder<V> = tableDecoder(V.Companion)
 }

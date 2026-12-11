@@ -41,9 +41,8 @@ private class CommentTests {
 
     @Test
     fun `comments on table and array of table headers survive generation`() {
-        val text =
-            "x = 1\n# table\n[section] # settings\ny = 2\n" +
-                "# first\n[[items]] # a\nname = 'one'\n# second\n[[items]] # b\nname = 'two'\n# footer\n"
+        val text = "x = 1\n# table\n[section] # settings\ny = 2\n" +
+            "# first\n[[items]] # a\nname = 'one'\n# second\n[[items]] # b\nname = 'two'\n# footer\n"
         val root = Toml.parse(Toml.stringify(Toml.parse(text))).root
         assertEquals(" table", root["section"]!!.comments.leading[0L].text)
         assertEquals(" settings", root["section"]!!.comments.inlineComment!!.text)
@@ -102,8 +101,9 @@ private class CommentTests {
 
     @Test
     fun `comment metadata can be constructed replaced and cleared`() {
-        val value =
-            TomlValue.fromLong(3L).withComments(
+        val value = TomlValue
+            .fromLong(3L)
+            .withComments(
                 TomlComments(
                     [TomlComment(" leading")],
                     Some(TomlComment(" inline")),
@@ -112,8 +112,8 @@ private class CommentTests {
             )
         assertEquals("# leading\n3 # inline\n# trailing\n", Toml.stringifyValue(value))
         assertEquals("3", Toml.stringifyValue(value.withComments(TomlComments())))
-        val document =
-            TomlDocument(tomlTable()).withComments([TomlComment(" file")], [TomlComment(" end")])
+        val document = TomlDocument(tomlTable())
+            .withComments([TomlComment(" file")], [TomlComment(" end")])
         assertEquals("# file\n# end\n", Toml.stringify(document))
     }
 

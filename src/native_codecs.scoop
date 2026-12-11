@@ -8,17 +8,20 @@ public object TomlCodecs {
 }
 
 /** Encodes and decodes std LocalDate as a TOML date rather than a quoted string. */
-public class TomlLocalDateCodec internal constructor(): ValueEncoder<LocalDate>, ValueDecoder<
-    LocalDate
-> {
+public class TomlLocalDateCodec internal constructor() :
+    ValueEncoder<LocalDate>,
+    ValueDecoder<LocalDate> {
     public override fun encode(value: LocalDate, encoder: Encoder) {
         if (value.year < 0 || value.year > 9999)
             throw EncodingException(encoder.path, "TOML requires a four-digit year")
         writeNativeToml(TomlValue.fromLocalDate(value), encoder)
     }
 
-    public override fun decode(decoder: Decoder): LocalDate =
-        readNativeToml(decoder, TomlKind.LocalDate).asLocalDate()
+    public override fun decode(decoder: Decoder): LocalDate = readNativeToml(
+        decoder,
+        TomlKind.LocalDate
+    )
+        .asLocalDate()
 }
 
 internal fun writeNativeToml(value: TomlValue, encoder: Encoder) {
@@ -44,12 +47,14 @@ internal fun encodeTomlValue(value: TomlValue, encoder: TomlEncoder) {
                 encodeTomlValue(child, fields.field(name) as TomlEncoder)
             fields.end()
         }
+
         case TomlNode.Sequence(val elements, _) -> {
             val sequence = encoder.unkeyed()
             for (child in elements)
                 encodeTomlValue(child, sequence.element() as TomlEncoder)
             sequence.end()
         }
+
         else -> {
             encoder.singleValue()
             encoder.write(value)

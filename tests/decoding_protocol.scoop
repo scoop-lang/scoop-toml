@@ -2,8 +2,8 @@ package scoop.toml
 
 import scoop.test.*
 
-private fun decoderFor(value: TomlValue): Decoder =
-    Toml.decodeFromValue(value, ValueDecoderFunction<Decoder> { decoder -> decoder })
+private fun decoderFor(value: TomlValue): Decoder = Toml
+    .decodeFromValue(value, ValueDecoderFunction<Decoder> { decoder -> decoder })
 
 @Test
 private class DecodingProtocolTests {
@@ -118,10 +118,9 @@ private class DecodingProtocolTests {
         val captured = TomlValue.decode(child)
         assertEquals(7L, child.keyed().required("n").singleValue().readLong())
         assertEquals(" note", captured["n"]!!.comments.inlineComment!!.text)
-        val error =
-            assertFailsWith<DecodingException> {
-                decoderFor(captured).keyed().required("n").singleValue().readString()
-            }
+        val error = assertFailsWith<DecodingException> {
+            decoderFor(captured).keyed().required("n").singleValue().readString()
+        }
         assertEquals("/n", error.path)
         assertEquals(7L, child.keyed().required("n").singleValue().readLong())
     }
@@ -131,10 +130,9 @@ private class DecodingProtocolTests {
         assertFailsWith<DecodingException> {
             Toml.decodeFromString<CodecConfig>("app_name='x'\ncoordinates=[1]")
         }
-        val error =
-            assertFailsWith<DecodingException> {
-                Toml.decodeFromString<CodecConfig>("app_name='x'\ncoordinates=[1,'x',3]")
-            }
+        val error = assertFailsWith<DecodingException> {
+            Toml.decodeFromString<CodecConfig>("app_name='x'\ncoordinates=[1,'x',3]")
+        }
         assertEquals("/coordinates", error.path)
     }
 }

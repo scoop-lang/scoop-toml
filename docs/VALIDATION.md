@@ -1,5 +1,9 @@
 # 本地验收记录
 
+2026-12-12 工具链升级验证：使用 `~/.scoop` 的 Scoop `0.1.0-alpha.1`（`f8c910eb4a93019a11eb727b3b24715ceb196e5c`），本机 `aarch64-apple-darwin`、release。库及测试和登记示例的格式与语义检查通过，93 项库测试全部通过，配置示例原生构建与运行通过。官方 toml-test v2.2.0 的 214 项合法解析、214 项生成、467 项非法输入，以及 214／467 项往返验证全部通过。示例 groupId 为 `scoop.examples`，使用 `--example configuration` 选择。
+
+## 先前验收
+
 日期：2026-11-20。
 
 环境：macOS，`aarch64-apple-darwin`，release profile，普通 GC 模式。使用已安装的 `scoop 0.0.0-dev.20261119`（`c4139ec2a88d36d7581277ebf78e4632315721a4`）与配套预编译系统库。

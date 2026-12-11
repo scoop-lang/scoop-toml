@@ -9,16 +9,15 @@ private struct SmokeConfig(
     val token: String? = None
 ) {
     @GenerateWith("scoop.codec", ["ValueEncoder<SmokeConfig>", "ValueDecoder<SmokeConfig>"])
-    public companion object: ValueEncoder<SmokeConfig>, ValueDecoder<SmokeConfig>
+    public companion object : ValueEncoder<SmokeConfig>, ValueDecoder<SmokeConfig>
 }
 
 @Test
 private class SmokeTests {
     @Test
     fun `parses and renders TOML 1_1 values`() {
-        val text =
-            "# file\ntitle = \"hello\\e\\x21\" # title\n" +
-                "time = 07:32\ninline = {\n x = 1,\n}\n# footer\n"
+        val text = "# file\ntitle = \"hello\\e\\x21\" # title\n" +
+            "time = 07:32\ninline = {\n x = 1,\n}\n# footer\n"
         val document = Toml.parse(text)
         assertEquals("hello\u{1b}!", document.root["title"]!!.asString())
         assertEquals("07:32:00", document.root["time"]!!.asLocalTime().toString())

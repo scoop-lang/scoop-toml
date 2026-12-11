@@ -1,43 +1,4 @@
-format = 1
-
-[[resolutions]]
-root = "."
-purpose = "production"
-target = "aarch64-apple-darwin"
-root-coordinate = "scoop:scoop.toml:0.1.0"
-
-[[resolutions.nodes]]
-coordinate = "scoop:scoop.core:0.1.0"
-kind = "library"
-dependencies = []
-test-dependencies = []
-
-[resolutions.nodes.source]
-kind = "sysroot"
-name = "scoop.core"
-
-[[resolutions.nodes]]
-coordinate = "scoop:scoop.std:0.1.0"
-kind = "library"
-dependencies = ["scoop:scoop.core:0.1.0"]
-test-dependencies = []
-
-[resolutions.nodes.source]
-kind = "sysroot"
-name = "scoop.std"
-
-[[resolutions.nodes]]
-coordinate = "scoop:scoop.toml:0.1.0"
-kind = "library"
-dependencies = [
-    "scoop:scoop.core:0.1.0",
-    "scoop:scoop.std:0.1.0",
-]
-test-dependencies = []
-
-[resolutions.nodes.source]
-kind = "path"
-path = "."
+format = 2
 
 [[resolutions]]
 root = "."
@@ -65,8 +26,10 @@ dependencies = [
 test-dependencies = []
 
 [resolutions.nodes.source]
-kind = "sysroot"
-name = "scoop.json"
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.std:0.1.0"
@@ -99,6 +62,58 @@ test-dependencies = [
     "scoop:scoop.json:0.1.0",
     "scoop:scoop.test:0.1.0",
 ]
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions]]
+root = "examples/configuration"
+purpose = "production"
+target = "aarch64-apple-darwin"
+root-coordinate = "scoop.examples:configuration:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop.examples:configuration:0.1.0"
+kind = "executable"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.toml:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "examples/configuration"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.toml:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
 
 [resolutions.nodes.source]
 kind = "path"

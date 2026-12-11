@@ -23,8 +23,8 @@ private class CodecTests {
 
     @Test
     fun `missing defaults and optional values follow generator semantics`() {
-        val value =
-            Toml.decodeFromString<CodecConfig>(
+        val value = Toml
+            .decodeFromString<CodecConfig>(
                 "app_name = 'demo'\ncoordinates = [9, 'point']\nunknown = 7"
             )
         assertEquals("demo", value.name)
@@ -57,8 +57,10 @@ private class CodecTests {
 
     @Test
     fun `recursive generated codecs compose nested containers`() {
-        val tree =
-            CodecTree("root", [CodecTree("branch", [CodecTree("leaf", [])]), CodecTree("last", [])])
+        val tree = CodecTree(
+            "root",
+            [CodecTree("branch", [CodecTree("leaf", [])]), CodecTree("last", [])]
+        )
         val result = Toml.decodeFromString<CodecTree>(Toml.encodeToString(tree))
         assertEquals("root", result.name)
         assertEquals(2L, result.children.size)
@@ -68,8 +70,9 @@ private class CodecTests {
 
     @Test
     fun `generic codec dependencies are reused in fields and arrays`() {
-        val encoder =
-            ValueEncoderFunction<Long> { value, target -> Long.encode(value + 10L, target) }
+        val encoder = ValueEncoderFunction<Long> { value, target ->
+            Long.encode(value + 10L, target)
+        }
         val decoder = ValueDecoderFunction<Long> { source -> Long.decode(source) - 10L }
         val value = CodecBox<Long>(2L, [3L, 4L])
         val text = Toml.encodeToString(value, CodecBoxEncoder<Long>(encoder))
@@ -93,8 +96,8 @@ private class CodecTests {
 
     @Test
     fun `dynamic subtrees retain comments through generated codecs`() {
-        val decoded =
-            Toml.decodeFromString<CodecDynamic>(
+        val decoded = Toml
+            .decodeFromString<CodecDynamic>(
                 "title='demo'\n# data\n[data] # table\nvalue=3 # v\n"
             )
         assertEquals(" data", decoded.data.comments.leading[0L].text)
@@ -108,8 +111,10 @@ private class CodecTests {
     @Test
     fun `native temporal companions work in generated records`() {
         val time = TomlTime(12, 34, 56, "123456789012")
-        val dateTime =
-            TomlOffsetDateTime(TomlLocalDateTime(LocalDate(2024, 2, 29), time), TomlOffset(0, true))
+        val dateTime = TomlOffsetDateTime(
+            TomlLocalDateTime(LocalDate(2024, 2, 29), time),
+            TomlOffset(0, true)
+        )
         val value = CodecNativeTime(time, dateTime)
         val root = Toml.encodeToValue(value)
         assertEquals(TomlKind.LocalTime, root["time"]!!.kind)
@@ -129,10 +134,9 @@ private class CodecTests {
         assertFailsWith<EncodingException> {
             Toml.encodeToValue(None, Option<Long>.Companion.encoder(Long.Companion))
         }
-        val array =
-            assertFailsWith<EncodingException> {
-                Toml.encodeToValue<Array<Long?>>([Some(1L), None])
-            }
+        val array = assertFailsWith<EncodingException> {
+            Toml.encodeToValue<Array<Long?>>([Some(1L), None])
+        }
         assertEquals("/1", array.path)
         assertFailsWith<DecodingException> { Toml.decodeFromString<CodecRequired>("") }
         assertEquals(Some(2L), Toml.decodeFromString<CodecRequired>("value=2").value)
@@ -148,10 +152,9 @@ private class CodecTests {
     @Test
     fun `generic Option data does not gain field omission`() {
         val encoder = CodecBoxEncoder<Long?>(Option<Long>.Companion.encoder(Long.Companion))
-        val error =
-            assertFailsWith<EncodingException> {
-                Toml.encodeToString(CodecBox<Long?>(None, []), encoder)
-            }
+        val error = assertFailsWith<EncodingException> {
+            Toml.encodeToString(CodecBox<Long?>(None, []), encoder)
+        }
         assertEquals("/item", error.path)
     }
 

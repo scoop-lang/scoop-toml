@@ -44,6 +44,7 @@ internal class TomlRenderer {
                 indent(level)
                 output.append('#').append(comment.text).append('\n')
             }
+
             case None -> Unit
         }
     }
@@ -67,6 +68,7 @@ internal class TomlRenderer {
                 case '\u{8}' -> output.append("\\b")
                 case '\u{c}' -> output.append("\\f")
                 case '\u{1b}' -> output.append("\\e")
+
                 else -> {
                     if (character.code < 32 || character.code == 127) {
                         val digits = "0123456789abcdef"
@@ -84,19 +86,14 @@ internal class TomlRenderer {
     private fun key(name: String) {
         var bare = name != ""
         for (character in name)
-            if (!bareKeyCharacter(character))
-                bare = false
-        if (bare)
-            output.append(name)
-        else
-            string(name)
+            if (!bareKeyCharacter(character)) bare = false
+        if (bare) output.append(name) else string(name)
     }
 
     private fun path(names: Array<String>) {
         var first = true
         for (name in names) {
-            if (!first)
-                output.append('.')
+            if (!first) output.append('.')
             key(name)
             first = false
         }
@@ -107,12 +104,11 @@ internal class TomlRenderer {
             case TomlNode.Text(val text) -> string(text)
             case TomlNode.IntegerValue(val number) -> output.append(number.toString())
             case TomlNode.Floating(val text) -> output.append(text)
-            case TomlNode.BooleanValue(val flag) -> output.append(
-                if (flag)
-                    "true"
-                else
-                    "false"
-            )
+            case TomlNode.BooleanValue(val flag) ->
+                output
+                    .append(
+                        if (flag) "true" else "false"
+                    )
             case TomlNode.LocalDate(val date) -> output.append(date.toString())
             case TomlNode.LocalTime(val time) -> output.append(time.toString())
             case TomlNode.LocalDateTime(val dateTime) -> output.append(dateTime.toString())
@@ -122,49 +118,40 @@ internal class TomlRenderer {
         }
     }
 
-    private fun container(value: TomlValue): Boolean =
-        value.kind == TomlKind.Array || value.kind == TomlKind.Table
+    private fun container(value: TomlValue): Boolean = value.kind ==
+        TomlKind.Array ||
+        value.kind ==
+        TomlKind.Table
 
-    private fun annotated(value: TomlValue): Boolean =
-        value.comments.leading.size >
-            0L ||
-            value.comments.inlineComment !=
-            None ||
-            value.comments.trailing.size >
-            0L
+    private fun annotated(value: TomlValue): Boolean = value.comments.leading.size >
+        0L ||
+        value.comments.inlineComment !=
+        None ||
+        value.comments.trailing.size >
+        0L
 
     private fun compound(value: TomlValue, level: Long, table: Boolean) {
-        val elements =
-            if (table) {
-                val result = ArrayList<TomlValue>()
-                for ((_, child) in value.members())
-                    result.add(child)
-                result.toArray()
-            } else
-                value.elements()
+        val elements = if (table) {
+            val result = ArrayList<TomlValue>()
+            for ((_, child) in value.members())
+                result.add(child)
+            result.toArray()
+        } else
+            value.elements()
         var multiline = value.comments.trailing.size > 0L
         for (child in elements)
-            if (annotated(child))
-                multiline = true
-        output.append(
-            if (table)
-                '{'
-            else
-                '['
-        )
-        if (multiline)
-            output.append('\n')
-        else
-            if (table && elements.size > 0L)
-                output.append(' ')
+            if (annotated(child)) multiline = true
+        output
+            .append(
+                if (table) '{' else '['
+            )
+        if (multiline) output.append('\n') else if (table && elements.size > 0L) output.append(' ')
         var index = 0L
         for (child in elements) {
             if (multiline) {
                 comments(child.comments.leading, level + 1L)
                 indent(level + 1L)
-            } else
-                if (index > 0L)
-                    output.append(", ")
+            } else if (index > 0L) output.append(", ")
             if (table) {
                 key(value.members()[index]._1)
                 output.append(" = ")
@@ -174,23 +161,18 @@ internal class TomlRenderer {
                 output.append(',')
                 inlineComment(child.comments.inlineComment)
                 output.append('\n')
-                if (!container(child))
-                    comments(child.comments.trailing, level + 1L)
+                if (!container(child)) comments(child.comments.trailing, level + 1L)
             }
             index += 1L
         }
         if (multiline) {
             comments(value.comments.trailing, level + 1L)
             indent(level)
-        } else
-            if (table && elements.size > 0L)
-                output.append(' ')
-        output.append(
-            if (table)
-                '}'
-            else
-                ']'
-        )
+        } else if (table && elements.size > 0L) output.append(' ')
+        output
+            .append(
+                if (table) '}' else ']'
+            )
     }
 
     private fun tableBody(value: TomlValue, names: Array<String>) {
@@ -203,8 +185,7 @@ internal class TomlRenderer {
             literal(child, 0L)
             inlineComment(child.comments.inlineComment)
             output.append('\n')
-            if (!container(child))
-                comments(child.comments.trailing, 0L)
+            if (!container(child)) comments(child.comments.trailing, 0L)
         }
         for ((name, child) in value.members()) {
             val next = ArrayList<String>()
@@ -213,14 +194,13 @@ internal class TomlRenderer {
             next.add(name)
             if (child.kind == TomlKind.Table && !child.isInlineTable) {
                 tableHeader(child, next.toArray(), false)
-            } else
-                if (child.isArrayOfTables) {
-                    comments(child.comments.leading, 0L)
-                    standalone(child.comments.inlineComment, 0L)
-                    for (element in child.elements())
-                        tableHeader(element, next.toArray(), true)
-                    comments(child.comments.trailing, 0L)
-                }
+            } else if (child.isArrayOfTables) {
+                comments(child.comments.leading, 0L)
+                standalone(child.comments.inlineComment, 0L)
+                for (element in child.elements())
+                    tableHeader(element, next.toArray(), true)
+                comments(child.comments.trailing, 0L)
+            }
         }
         comments(value.comments.trailing, 0L)
     }
@@ -228,19 +208,15 @@ internal class TomlRenderer {
     private fun tableHeader(value: TomlValue, names: Array<String>, array: Boolean) {
         output.append('\n')
         comments(value.comments.leading, 0L)
-        output.append(
-            if (array)
-                "[["
-            else
-                "["
-        )
+        output
+            .append(
+                if (array) "[[" else "["
+            )
         path(names)
-        output.append(
-            if (array)
-                "]]"
-            else
-                "]"
-        )
+        output
+            .append(
+                if (array) "]]" else "]"
+            )
         inlineComment(value.comments.inlineComment)
         output.append('\n')
         tableBody(value, names)

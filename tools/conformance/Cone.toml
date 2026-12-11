@@ -1,7 +1,7 @@
 schema = 1
 
 [cone]
-group = "scoop.toml.tools"
+group = "scoop.tests"
 name = "toml-conformance"
 version = "0.1.0"
 kind = "executable"

@@ -10,15 +10,13 @@ internal class TomlReader(text: String) {
     internal var line: Long = 1L
     internal var column: Long = 1L
 
-    internal fun peek(ahead: Long = 0L): Char? =
-        if (position + ahead < characters.size)
-            Some(characters[position + ahead])
-        else
-            None
+    internal fun peek(ahead: Long = 0L): Char? = if (position + ahead < characters.size)
+        Some(characters[position + ahead])
+    else
+        None
 
     internal fun take(path: String): Char {
-        if (position == characters.size)
-            throw error(path, "unexpected end of TOML")
+        if (position == characters.size) throw error(path, "unexpected end of TOML")
         val character = characters[position]
         position += 1L
         if (character == '\n') {
@@ -29,19 +27,22 @@ internal class TomlReader(text: String) {
         return character
     }
 
-    internal fun error(path: String, message: String): TomlParseException =
-        TomlParseException(path, line, column, position, message)
+    internal fun error(path: String, message: String): TomlParseException = TomlParseException(
+        path,
+        line,
+        column,
+        position,
+        message
+    )
 
     internal fun accept(character: Char): Boolean {
-        if (peek() != Some(character))
-            return false
+        if (peek() != Some(character)) return false
         take("")
         return true
     }
 
     internal fun expect(character: Char, path: String) {
-        if (!accept(character))
-            throw error(path, "expected " + character.toString())
+        if (!accept(character)) throw error(path, "expected " + character.toString())
     }
 
     internal fun horizontal() {
@@ -50,8 +51,7 @@ internal class TomlReader(text: String) {
     }
 
     internal fun newline(path: String): Boolean {
-        if (accept('\n'))
-            return true
+        if (accept('\n')) return true
         if (accept('\r')) {
             expect('\n', path)
             return true
@@ -79,19 +79,13 @@ internal class TomlReader(text: String) {
             if (peek() == Some('#')) {
                 val startLine = line
                 result.add(LocatedComment(startLine, comment(path)))
-            } else
-                if (!newline(path))
-                    return result
+            } else if (!newline(path)) return result
         }
     }
 
     internal fun endStatement(path: String): TomlComment? {
         horizontal()
-        val result =
-            if (peek() == Some('#'))
-                Some(comment(path))
-            else
-                None
+        val result = if (peek() == Some('#')) Some(comment(path)) else None
         if (peek() != None && peek() != Some('\n') && peek() != Some('\r'))
             throw error(path, "expected a newline after the statement")
         return result
@@ -120,23 +114,19 @@ internal fun partitionComments(values: List<LocatedComment>, line: Long): (
     return (inlineComment, remaining)
 }
 
-internal fun bareKeyCharacter(character: Char): Boolean =
-    (character >= 'A' && character <= 'Z') ||
-        (character >= 'a' && character <= 'z') ||
-        (character >= '0' && character <= '9') ||
-        character ==
-        '_' ||
-        character ==
-        '-'
+internal fun bareKeyCharacter(character: Char): Boolean = (character >= 'A' && character <= 'Z') ||
+    (character >= 'a' && character <= 'z') ||
+    (character >= '0' && character <= '9') ||
+    character ==
+    '_' ||
+    character ==
+    '-'
 
 internal fun decimalDigit(character: Char): Boolean = character >= '0' && character <= '9'
 
 internal fun radixDigit(character: Char): Int {
-    if (character >= '0' && character <= '9')
-        return character.code - 48
-    if (character >= 'a' && character <= 'f')
-        return character.code - 87
-    if (character >= 'A' && character <= 'F')
-        return character.code - 55
+    if (character >= '0' && character <= '9') return character.code - 48
+    if (character >= 'a' && character <= 'f') return character.code - 87
+    if (character >= 'A' && character <= 'F') return character.code - 55
     return -1
 }
